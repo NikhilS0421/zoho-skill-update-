@@ -140,7 +140,15 @@ function createApp({ http = axios, mailer, tokenProvider = getAccessToken, now =
         { headers: { Authorization: `Zoho-oauthtoken ${token}` }, timeout: 15000 });
       const result = response.data?.data?.[0];
       if (result?.status !== 'success') {
-        return res.status(400).json({ success: false, error: result?.message || 'CRM did not confirm the update.' });
+        // Zoho's details.api_name names the offending field; log field names only, never values.
+        console.warn('CRM update rejected:', {
+          code: result?.code, message: result?.message,
+          details: result?.details, fieldsSent: Object.keys(data),
+        });
+        const field = result?.details?.api_name;
+        return res.status(400).json({ success: false, error: field
+          ? `CRM rejected the value for "${field}". Please check it and try again.`
+          : (result?.message || 'CRM did not confirm the update.') });
       }
       if (env.ADMIN_EMAIL) {
         // Notification identity comes from the verified session, never request metadata.
