@@ -158,7 +158,11 @@ function createApp({ http = axios, mailer, tokenProvider = getAccessToken, now =
       }
       res.json({ success: true });
     } catch (err) {
-      console.error('Contact update failed:', err.response?.status || err.message);
+      const body = err.response?.data;
+      console.error('Contact update failed:', err.response?.status || err.message, {
+        code: body?.code, message: body?.message, details: body?.details ?? body?.data?.[0]?.details,
+        fieldsSent: Object.keys(data || {}),
+      });
       res.status(502).json({ success: false, error: 'Could not save your profile. Please try again.' });
     }
   });
