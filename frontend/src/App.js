@@ -712,7 +712,7 @@ function App() {
               <Section title="Goals & Feedback">
                 <TextAreaField label="Long Term Goal(s)" field="What_are_the_next_steps_w_r_t_Learning" {...props()}
                   hint="What are your next steps with respect to learning?"
-                  maxChars={2500}
+                  maxChars={255}
                 />
                 <TextAreaField label="Feedback for Us" field="Description" {...props()}
                   hint="Any feedback or comments for us"

@@ -6,6 +6,14 @@ const { randomInt, randomBytes, createHash, timingSafeEqual } = require('node:cr
 require('dotenv').config();
 const { getAccessToken } = require('./zohoService');
 const { EDITABLE_FIELDS, validateUpdates } = require('./validation');
+const FIELD_LABELS = {
+  What_are_the_next_steps_w_r_t_Learning: 'Long Term Goal(s)', Description: 'Feedback for Us',
+  Consulting_Experience: 'Consulting Experience', Training_Experience: 'Training Experience',
+  Ins_skills: 'Skills', Certification: 'Other Certifications', Business_Domain: 'Business Domain',
+  Languages_Known: 'Languages Known', Certification_s_Lists: 'Certification(s)', First_Name: 'Name',
+  Mailing_Street: 'Street', Mailing_City: 'City', Mailing_State: 'State', Mailing_Zip: 'Zip',
+  PAN_Number: 'PAN Number', LinkedIn_URL: 'LinkedIn URL', Mobile: 'Phone',
+};
 
 const OTP_TTL = 10 * 60 * 1000;
 const SESSION_TTL = 60 * 60 * 1000;
@@ -146,9 +154,13 @@ function createApp({ http = axios, mailer, tokenProvider = getAccessToken, now =
           details: result?.details, fieldsSent: Object.keys(data),
         });
         const field = result?.details?.api_name;
-        return res.status(400).json({ success: false, error: field
-          ? `CRM rejected the value for "${field}". Please check it and try again.`
-          : (result?.message || 'CRM did not confirm the update.') });
+        const max = result?.details?.maximum_length;
+        const label = FIELD_LABELS[field] || field;
+        const error = field
+          ? (max ? `${label} can have at most ${max} characters. Please shorten it and try again.`
+                 : `${label} has a value the CRM could not accept. Please check it and try again.`)
+          : (result?.message || 'CRM did not confirm the update.');
+        return res.status(400).json({ success: false, error, field });
       }
       if (env.ADMIN_EMAIL) {
         // Notification identity comes from the verified session, never request metadata.

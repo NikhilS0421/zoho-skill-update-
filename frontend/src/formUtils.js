@@ -5,7 +5,7 @@ export const TEXT_LIMITS = {
   PAN_Number: 10, Mailing_Street: 100, Mailing_City: 100, Mailing_State: 100,
   Mailing_Zip: 10, Country: 100, Consulting_Experience: 2500,
   Training_Experience: 2500, Ins_skills: 222, Certification: 2500,
-  What_are_the_next_steps_w_r_t_Learning: 2500, Description: 2500,
+  What_are_the_next_steps_w_r_t_Learning: 255, Description: 2500,
 };
 export const ARRAY_FIELDS = ['Business_Domain', 'Languages_Known', 'Certification_s_Lists'];
 export const EDITABLE_FIELDS = [...Object.keys(TEXT_LIMITS), ...ARRAY_FIELDS, 'US_Visa'];
